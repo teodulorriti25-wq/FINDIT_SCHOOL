@@ -1,7 +1,9 @@
 // Avisos en vivo: sonido, notificaciones emergentes y contador de pendientes
-export const estado = { convAbierta: null }; // conversación que la persona tiene abierta ahora
+import { api, sesion } from './api.js';
 
-let ctx = null, sinLeer = 0;
+export const estado = { convAbierta: null, avisos: null, errorAvisos: false, resumenAlEntrar: false };
+
+let ctx = null, consulta = 0;
 
 // Los navegadores solo dejan sonar audio después de que la persona toca la página;
 // por eso el audio se prepara en el primer clic o tecla.
@@ -57,14 +59,57 @@ export function toast(titulo, texto, href) {
   setTimeout(quitar, 7000);
 }
 
-// Contador de avisos sin ver: sale junto a "Solicitudes" y en el título de la pestaña
+export function describirAviso(evento, datos, idSolicitud) {
+  const href = `#/solicitudes/${idSolicitud}`;
+  if (evento === 'mensaje:nuevo') {
+    return { titulo: `${datos.de} te escribió sobre ${datos.nombre_objeto}`, texto: datos.contenido, href };
+  }
+  if (evento === 'solicitud:nueva') {
+    return { titulo: `Nueva solicitud por ${datos.nombre_objeto}`, texto: `${datos.solicitante} solicitó contacto.`, href };
+  }
+  return { titulo: datos.estado === 'Cerrada' ? 'Entrega confirmada' : 'Solicitud en revisión', texto: datos.nombre_objeto, href };
+}
+
 export function pintarBadge() {
+  const sinLeer = estado.avisos?.length || 0;
   const b = document.querySelector('#b-sol');
   if (b) { b.textContent = sinLeer; b.hidden = !sinLeer; }
   document.title = sinLeer ? `(${sinLeer}) FindIt School` : 'FindIt School';
 }
-export function sumarSinLeer() {
-  if (location.hash.startsWith('#/solicitudes')) return; // ya está viendo sus solicitudes
-  sinLeer++; pintarBadge();
+
+function avisosCambiaron() {
+  pintarBadge();
+  dispatchEvent(new Event('avisos-cambio'));
 }
-export function reiniciarSinLeer() { sinLeer = 0; pintarBadge(); }
+
+export async function cargarAvisos() {
+  const token = sesion.token;
+  if (!token) return;
+  const turno = ++consulta;
+  const avisos = await api('/notificaciones').catch(() => null);
+  if (token !== sesion.token || turno !== consulta) return;
+
+  estado.errorAvisos = avisos === null;
+  if (avisos) {
+    estado.avisos = avisos;
+    if (estado.resumenAlEntrar && avisos.length) {
+      const texto = avisos.length === 1 ? 'Tienes un aviso sin leer.' : `Tienes ${avisos.length} avisos sin leer.`;
+      toast('Notificaciones pendientes', texto, '#/');
+    }
+    estado.resumenAlEntrar = false;
+  }
+  avisosCambiaron();
+}
+
+export async function marcarAvisosLeidos(ids) {
+  if (!ids.length) return;
+  await api('/notificaciones/leidas', { method: 'PATCH', body: { ids } });
+  await cargarAvisos();
+}
+
+addEventListener('sesion-cerrada', () => {
+  consulta++;
+  Object.assign(estado, { convAbierta: null, avisos: null, errorAvisos: false, resumenAlEntrar: false });
+  document.querySelector('#toasts')?.replaceChildren();
+  avisosCambiaron();
+});

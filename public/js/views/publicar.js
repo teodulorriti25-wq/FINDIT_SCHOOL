@@ -8,8 +8,8 @@ export async function publicar() {
     <div class="col">
       <div><span class="campo" id="lt" style="display:block;font-weight:500;margin-bottom:.45rem">Tipo de publicación</span>
         <div class="seg" role="radiogroup" aria-labelledby="lt">
-          <input type="radio" name="tipo" id="t1" value="Perdido"><label for="t1">Perdido</label>
-          <input type="radio" name="tipo" id="t2" value="Encontrado" checked><label for="t2">Encontrado</label></div></div>
+          <input type="radio" name="tipo" id="t1" value="Perdido" required><label for="t1">Perdido</label>
+          <input type="radio" name="tipo" id="t2" value="Encontrado" required><label for="t2">Encontrado</label></div></div>
       <div><label class="campo" for="b">Categoría</label><select id="b" name="id_categoria">${cats.map(c => `<option value="${c.id_categoria}">${esc(c.nombre_categoria)}</option>`).join('')}</select></div>
       <div><label class="campo" for="d">Fecha</label><input id="d" type="date" name="fecha_suceso" required value="${new Date().toISOString().slice(0, 10)}"></div>
     </div>

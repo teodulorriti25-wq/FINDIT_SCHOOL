@@ -2,7 +2,7 @@
 import { sesion, salir } from './api.js';
 import { $, app, esc } from './utils.js';
 import { conectar, limpiarVista } from './socket.js';
-import { alternarSonido, sonidoActivo, pintarBadge, reiniciarSinLeer } from './avisos.js';
+import { alternarSonido, sonidoActivo, pintarBadge, cargarAvisos } from './avisos.js';
 import { login, recuperar, restablecer } from './views/auth.js';
 import { inicio } from './views/inicio.js';
 import { explorar } from './views/explorar.js';
@@ -37,13 +37,18 @@ $('#side').addEventListener('click', e => {
 });
 
 async function router() {
-  const [ruta, id] = location.hash.slice(2).split('/');
+  const hash = location.hash, token = sesion.token;
+  const [ruta, id] = hash.slice(2).split('/');
   if (!sesion.user && !publicas.includes(ruta)) { location.hash = '#/login'; return; }
   document.body.classList.toggle('auth', !sesion.user || publicas.includes(ruta));
   limpiarVista(); // la pantalla anterior deja de escuchar eventos
-  if (sesion.user) { conectar(); lateral(ruta, id); if (ruta === 'solicitudes') reiniciarSinLeer(); }
+  if (sesion.user) { conectar(); lateral(ruta, id); cargarAvisos(); }
   try { await (rutas[ruta] || inicio)(id); }
-  catch (e) { app.innerHTML = `<p class="err" style="padding:1rem">${esc(e.message)}</p>`; }
+  catch (e) { if (location.hash === hash && sesion.token === token) app.innerHTML = `<p class="err" style="padding:1rem">${esc(e.message)}</p>`; }
 }
 addEventListener('hashchange', router);
+addEventListener('sesion-actualizada', () => {
+  if (location.hash.startsWith('#/admin') && sesion.user?.rol !== 'admin') location.hash = '#/';
+  else router();
+});
 router();

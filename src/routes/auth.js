@@ -2,32 +2,37 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs'), crypto = require('crypto');
 const db = require('../db'), enviarCorreo = require('../correo');
 const { h, firmar } = require('../middleware');
+const { normalizarCorreo, correoValido } = require('../usuarios');
 
 const sha = t => crypto.createHash('sha256').update(t).digest('hex');
 const escHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sesion = u => ({ token: firmar(u), user: { id: u.id_usuario, nombre: u.nombre, rol: u.rol, correo: u.correo } });
 
 router.post('/registro', h(async (req, res) => {
-  const { nombre = '', correo = '', password = '' } = req.body;
-  if (nombre.trim().length < 2 || !/^\S+@\S+\.\S+$/.test(correo) || password.length < 6)
+  const nombre = typeof req.body.nombre === 'string' ? req.body.nombre.trim() : '';
+  const correo = normalizarCorreo(req.body.correo);
+  const { password } = req.body;
+  if (nombre.length < 2 || nombre.length > 100 || !correoValido(correo) || typeof password !== 'string' || password.length < 6)
     return res.status(400).json({ error: 'Revisa tu nombre, un correo válido y una contraseña de al menos 6 caracteres' });
-  const dup = await db.q('SELECT 1 FROM usuarios WHERE correo=?', [correo.toLowerCase()]);
-  if (dup.length) return res.status(409).json({ error: 'Ese correo ya tiene una cuenta' });
-  const r = await db.one('INSERT INTO usuarios (nombre, correo, contrasena_hash) VALUES (?,?,?) RETURNING id_usuario',
-    [nombre.trim(), correo.toLowerCase(), await bcrypt.hash(password, 10)]);
-  res.json(sesion({ id_usuario: r.id_usuario, nombre: nombre.trim(), rol: 'estudiante', correo: correo.toLowerCase() }));
+  const u = await db.one(`INSERT INTO usuarios (nombre, correo, contrasena_hash) VALUES (?,?,?)
+    ON CONFLICT (correo) DO NOTHING RETURNING id_usuario, nombre, correo, rol`, [nombre, correo, await bcrypt.hash(password, 10)]);
+  if (!u) return res.status(409).json({ error: 'Ese correo ya tiene una cuenta' });
+  res.json(sesion(u));
 }));
 
 router.post('/login', h(async (req, res) => {
-  const u = await db.one('SELECT * FROM usuarios WHERE correo=?', [(req.body.correo || '').toLowerCase()]);
-  if (!u || !(await bcrypt.compare(req.body.password || '', u.contrasena_hash)))
+  const correo = normalizarCorreo(req.body.correo);
+  const { password } = req.body;
+  if (!correoValido(correo)) return res.status(400).json({ error: 'Escribe un correo válido' });
+  const u = await db.one('SELECT * FROM usuarios WHERE correo=?', [correo]);
+  if (!u || typeof password !== 'string' || !(await bcrypt.compare(password, u.contrasena_hash)))
     return res.status(401).json({ error: 'Correo o contraseña incorrectos' });
   res.json(sesion(u));
 }));
 
 // Recuperación: siempre responde igual, exista o no el correo, para no revelar quién tiene cuenta
 router.post('/recuperar', h(async (req, res) => {
-  const correo = (req.body.correo || '').toLowerCase().trim();
+  const correo = normalizarCorreo(req.body.correo);
   const u = await db.one('SELECT id_usuario, nombre FROM usuarios WHERE correo=?', [correo]);
   if (u) {
     const token = crypto.randomBytes(32).toString('hex');

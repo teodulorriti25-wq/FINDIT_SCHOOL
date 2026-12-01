@@ -9,8 +9,26 @@ const pool = new Pool({
 // Las consultas se escriben con ? y aquí se convierten al formato $1, $2 de Postgres
 const num = sql => { let i = 0; return sql.replace(/\?/g, () => '$' + (++i)); };
 
+const consultas = conexion => ({
+  q: async (sql, p = []) => (await conexion.query(num(sql), p)).rows,
+  one: async (sql, p = []) => (await conexion.query(num(sql), p)).rows[0],
+  run: async (sql, p = []) => (await conexion.query(num(sql), p)).rowCount
+});
+
 module.exports = {
-  q: async (sql, p = []) => (await pool.query(num(sql), p)).rows,         // todas las filas
-  one: async (sql, p = []) => (await pool.query(num(sql), p)).rows[0],    // una fila o undefined
-  run: async (sql, p = []) => (await pool.query(num(sql), p)).rowCount    // filas afectadas
+  ...consultas(pool),
+  async transaccion(fn) {
+    const cliente = await pool.connect();
+    try {
+      await cliente.query('BEGIN');
+      const resultado = await fn(consultas(cliente));
+      await cliente.query('COMMIT');
+      return resultado;
+    } catch (error) {
+      await cliente.query('ROLLBACK');
+      throw error;
+    } finally {
+      cliente.release();
+    }
+  }
 };

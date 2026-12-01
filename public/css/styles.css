@@ -102,7 +102,7 @@ dialog textarea{margin:.5rem 0}.acciones{display:flex;gap:.75rem;justify-content
 .chat-wrap{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:1.5rem;align-items:start}
 .tarjeta{background:var(--blanco);border:1px solid var(--borde);border-radius:16px;padding:1rem}
 .conv{display:flex;align-items:center;justify-content:space-between;gap:.75rem;width:100%;text-align:left;background:transparent;color:var(--texto);border-radius:12px;padding:.9rem 1rem;margin-bottom:.3rem}
-.conv:hover{background:#F1F4FA}.conv.on{background:var(--claro)}
+.conv{text-decoration:none}.conv:hover{background:#F1F4FA}.conv.on{background:var(--claro)}
 .conv b{display:block;font:600 1rem var(--f-titulo)}.conv small{color:var(--sec);font-weight:400}
 .chat-cab{display:flex;justify-content:space-between;gap:1rem;padding:.4rem .6rem 1rem}.chat-cab p{margin:0;color:var(--sec)}
 .msgs{display:flex;flex-direction:column;gap:.8rem;padding:.6rem;max-height:420px;overflow:auto;border-bottom:1px solid var(--borde);margin-bottom:1rem}
@@ -110,6 +110,9 @@ dialog textarea{margin:.5rem 0}.acciones{display:flex;gap:.75rem;justify-content
 .b small{display:block;color:var(--sec);font-size:.78rem}
 .envio-msg{display:flex;gap:.75rem;margin-bottom:.8rem}.envio-msg input{flex:1}
 .verif{background:var(--amar-c);border-radius:10px;padding:.85rem 1rem;margin:0 .6rem 1rem}.verif .acciones{justify-content:flex-start}
+.datos-solicitante{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem .85rem;margin:0 0 .8rem}
+.datos-solicitante dt{font-weight:600}.datos-solicitante dd{margin:0;overflow-wrap:anywhere}
+.verif p{margin:.25rem 0 .5rem;overflow-wrap:anywhere}
 
 /* Perfil y administración */
 .perfil-cab{display:flex;align-items:center;gap:1.5rem;background:var(--blanco);border:1px solid var(--borde);border-radius:16px;padding:1.4rem 1.6rem;margin-bottom:1rem}
@@ -123,6 +126,9 @@ th{background:#F1F4FA;color:var(--sec);font-weight:600;text-align:left;padding:.
 td{padding:.75rem .8rem;border-bottom:1px solid #EDF0F5}
 tr:nth-child(even) td{background:#F8FAFD}
 td a{text-decoration:none}
+.admin-cab{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.25rem}
+.acciones-usuario{display:flex;gap:.5rem}.acciones-usuario .btn{padding:.45rem .7rem;font-size:.9rem}
+.form-usuario .campo{margin-top:.8rem}.form-usuario .hint{margin:.4rem 0}
 
 /* Pantallas angostas */
 @media (max-width:900px){

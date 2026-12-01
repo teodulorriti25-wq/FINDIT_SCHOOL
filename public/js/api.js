@@ -2,6 +2,7 @@
 export const sesion = { token: localStorage.t || '', user: JSON.parse(localStorage.u || 'null') };
 
 export function guardar(token, user) {
+  if (sesion.token && sesion.token !== token) window.dispatchEvent(new Event('sesion-cerrada'));
   sesion.token = token; sesion.user = user;
   localStorage.t = token; localStorage.u = JSON.stringify(user);
 }
@@ -14,15 +15,16 @@ export function salir() {
   location.hash = '#/login';
 }
 export async function api(url, o = {}) {
+  const token = sesion.token;
   const esForm = o.body instanceof FormData;
   const r = await fetch('/api' + url, {
     ...o,
-    headers: { ...(esForm ? {} : { 'Content-Type': 'application/json' }), ...(sesion.token && { Authorization: 'Bearer ' + sesion.token }) },
+    headers: { ...(esForm ? {} : { 'Content-Type': 'application/json' }), ...(token && { Authorization: 'Bearer ' + token }) },
     body: o.body && !esForm ? JSON.stringify(o.body) : o.body
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) {
-    if (r.status === 401 && sesion.token) salir();
+    if (r.status === 401 && token && token === sesion.token) salir();
     throw new Error(d.error || 'Algo salió mal');
   }
   return d;

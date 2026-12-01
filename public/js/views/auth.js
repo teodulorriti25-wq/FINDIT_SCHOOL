@@ -1,4 +1,5 @@
 import { api, guardar } from '../api.js';
+import { estado } from '../avisos.js';
 import { $, app } from '../utils.js';
 
 let modo = 'login';
@@ -24,6 +25,7 @@ export function login() {
     try {
       const d = await api(reg ? '/registro' : '/login', { method: 'POST', body: { nombre: $('#n')?.value, correo: $('#c').value, password: $('#p').value } });
       guardar(d.token, d.user);
+      estado.resumenAlEntrar = !reg;
       location.hash = '#/';
     } catch (x) { $('#e').textContent = x.message; }
   };

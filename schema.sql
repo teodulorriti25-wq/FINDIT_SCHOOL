@@ -64,6 +64,18 @@ CREATE TABLE mensajes (
   FOREIGN KEY (id_remitente) REFERENCES usuarios(id_usuario) ON DELETE CASCADE
 );
 
+-- Avisos personales asociados a una solicitud
+CREATE TABLE notificaciones (
+  id_notificacion SERIAL PRIMARY KEY,
+  id_destinatario INT NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+  id_solicitud INT NOT NULL REFERENCES solicitudes(id_solicitud) ON DELETE CASCADE,
+  evento VARCHAR(24) NOT NULL CHECK (evento IN ('solicitud:nueva', 'mensaje:nuevo', 'solicitud:estado')),
+  datos JSONB NOT NULL,
+  creada_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  leida_en TIMESTAMPTZ
+);
+CREATE INDEX notificaciones_pendientes ON notificaciones (id_destinatario, id_notificacion DESC) WHERE leida_en IS NULL;
+
 -- Enlaces para restablecer contraseña (se guarda el hash del token, no el token)
 CREATE TABLE recuperaciones (
   id_recuperacion SERIAL PRIMARY KEY,                           -- llave primaria
@@ -82,6 +94,7 @@ ALTER TABLE objetos ENABLE ROW LEVEL SECURITY;
 ALTER TABLE fotografias ENABLE ROW LEVEL SECURITY;
 ALTER TABLE solicitudes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE mensajes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE notificaciones ENABLE ROW LEVEL SECURITY;
 ALTER TABLE recuperaciones ENABLE ROW LEVEL SECURITY;
 
 INSERT INTO categorias (nombre_categoria, descripcion) VALUES

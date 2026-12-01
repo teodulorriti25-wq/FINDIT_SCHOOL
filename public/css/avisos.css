@@ -13,3 +13,13 @@
 #side nav .sonido{display:block;width:100%;margin-top:auto;text-align:left;background:transparent;color:var(--lateral);font:500 1rem var(--f-texto);padding:.75rem 1rem;border-radius:10px}
 #side nav .sonido:hover{background:rgba(255,255,255,.07);color:#fff}
 #side nav a.salir{margin-top:.3rem}
+
+.panel-avisos{margin-bottom:2rem;padding:1rem 1.25rem}
+.panel-avisos h2{margin-bottom:.5rem}
+#avisos-inicio{color:var(--sec)}
+.lista-avisos{list-style:none;padding:0;margin:0}
+.lista-avisos li+li{border-top:1px solid var(--borde)}
+.lista-avisos a{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:.15rem 1rem;
+  padding:.7rem .5rem;border-radius:8px;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
+.lista-avisos a:hover{background:var(--claro)}
+.lista-avisos span span,.lista-avisos time{display:block;color:var(--sec);font-size:.88rem;font-weight:400}

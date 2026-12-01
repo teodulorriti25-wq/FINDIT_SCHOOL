@@ -28,7 +28,10 @@ export async function detalle(id) {
     $('#cancelar').onclick = () => $('#dlg').close();
     $('#s').onsubmit = async e => {
       e.preventDefault();
-      try { await api('/solicitudes', { method: 'POST', body: { id_objeto: id, mensaje_verificacion: $('#m').value } }); location.hash = '#/solicitudes'; }
+      try {
+        const s = await api('/solicitudes', { method: 'POST', body: { id_objeto: id, mensaje_verificacion: $('#m').value } });
+        location.hash = `#/solicitudes/${s.id}`;
+      }
       catch (x) { $('#e').textContent = x.message; }
     };
   }
